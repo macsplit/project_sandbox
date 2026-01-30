@@ -1,0 +1,18 @@
+# Project sandbox artifacts
+.bash_history
+.cargo/
+.npm/
+.venv/
+node_modules/
+target/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
