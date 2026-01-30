@@ -264,6 +264,68 @@ Your Project/
 - **Network access**: Uses host networking - no port mapping needed
 - **System resources**: Container has full access to CPU, memory, GPU
 
+## Data Management & Cleanup
+
+### What Happens If You Delete a Project Directory?
+
+**Short answer**: Your project data is **gone** (unless backed up).
+
+**Understanding the layers**:
+
+| Component | Location | What Happens on Delete |
+|-----------|----------|----------------------|
+| **Project files** | `~/Code/your-project/` | ❌ **DELETED** - no recovery |
+| **Container instance** | Docker runtime | ✅ Already gone (`--rm` flag) |
+| **Docker image** | Docker cache | ✅ **Still exists** (~3.2GB) |
+
+### Recovery Options
+
+If you deleted a project directory:
+- ✅ **Git remote exists**: `git clone` to recover
+- ✅ **Have backups**: Restore from backup
+- ❌ **No remote/backup**: Data is permanently lost
+
+### Docker Image Management
+
+The Docker **image** (project-workbench:latest) persists separately from your projects:
+
+```bash
+# View Docker images
+docker images | grep project-workbench
+
+# Remove the image (if you want to free ~3.2GB)
+docker rmi project-workbench:latest
+
+# Rebuild when needed
+cd ~/Code && docker-compose build workbench
+```
+
+**Note**: Deleting the image doesn't affect existing projects - it just means you'll need to rebuild next time you use `project`.
+
+### Best Practices
+
+1. **Use git** - Initialize repos and push to remote (GitHub, GitLab, etc.)
+   ```bash
+   cd ~/Code/your-project
+   git init
+   git remote add origin git@github.com:user/repo.git
+   git push -u origin main
+   ```
+
+2. **For experiments** - Use `/tmp` if you don't care about persistence
+   ```bash
+   cd /tmp/throwaway-test
+   project
+   # ... experiment ...
+   exit
+   # Delete whenever: rm -rf /tmp/throwaway-test
+   ```
+
+3. **Clean up Docker** - Periodically remove unused images
+   ```bash
+   docker system prune -a  # Remove all unused images
+   ```
+
 ## Security Notes
 
 - Container runs as your user (UID 1000), not root
