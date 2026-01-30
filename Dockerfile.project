@@ -1,0 +1,28 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Core Tools
+RUN apt-get update && apt-get install -y \
+    curl git build-essential cmake libssl-dev pkg-config \
+    python3 python3-pip python3-venv \
+    openjdk-17-jdk nodejs npm \
+    dotnet-sdk-8.0 \
+    sudo \
+    && rm -rf /var/lib/apt/lists/*
+
+# Use existing ubuntu user (UID/GID 1000) or create if needed
+RUN id -u ubuntu >/dev/null 2>&1 || (groupadd -g 1000 ubuntu && useradd -u 1000 -g 1000 -m -s /bin/bash ubuntu) && \
+    echo "ubuntu ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Switch to ubuntu user for Rust installation
+USER ubuntu
+WORKDIR /home/ubuntu
+
+# Rust (installed for ubuntu user)
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
+    /home/ubuntu/.cargo/bin/rustup default stable
+ENV PATH="/home/ubuntu/.cargo/bin:${PATH}"
+
+# Setup Workspace
+WORKDIR /app
+CMD ["bash"]

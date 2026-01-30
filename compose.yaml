@@ -1,0 +1,30 @@
+services:
+  workbench:
+    build:
+      context: /home/user/Code
+      dockerfile: Dockerfile.project
+    image: project-workbench:latest
+    container_name: project-sandbox
+    user: "1000:1000"
+    network_mode: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ${PWD}:/app
+    environment:
+      - DISPLAY=${DISPLAY}
+      - HOME=/app
+      - HISTFILE=/app/.bash_history
+      - PATH=/home/ubuntu/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - RUSTUP_HOME=/home/ubuntu/.rustup
+      - CARGO_HOME=/app/.cargo
+      - NPM_CONFIG_CACHE=/app/.npm
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    entrypoint: /bin/bash
